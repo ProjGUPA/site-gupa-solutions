@@ -39,6 +39,35 @@ function Process() {
   const [autoIndex, setAutoIndex] = useState(0);
   const [hoverIndex, setHoverIndex] = useState(null);
   const [reduceMotion] = useState(prefersReducedMotion);
+  const timelineRef = useRef(null);
+  const [nodeCenters, setNodeCenters] = useState([]);
+
+  // Mede o centro vertical de cada círculo (usado na timeline vertical do mobile).
+  // offsetTop ignora transforms, então animações não distorcem a medição.
+  useEffect(() => {
+    const listEl = timelineRef.current;
+    if (!listEl) return;
+
+    const measure = () => {
+      const items = listEl.querySelectorAll(".process-step");
+      const centers = Array.from(items).map((item) => {
+        const node = item.querySelector(".process-node");
+        return item.offsetTop + node.offsetTop + node.offsetHeight / 2;
+      });
+      setNodeCenters(centers);
+    };
+
+    measure();
+
+    if (!("ResizeObserver" in window)) {
+      window.addEventListener("resize", measure);
+      return () => window.removeEventListener("resize", measure);
+    }
+
+    const resizeObserver = new ResizeObserver(measure);
+    resizeObserver.observe(listEl);
+    return () => resizeObserver.disconnect();
+  }, []);
 
   useEffect(() => {
     const rootEl = sectionRef.current;
@@ -91,6 +120,15 @@ function Process() {
       : activeIndex / lastIndex;
   const isAutoplaying = isVisible && hoverIndex === null && !reduceMotion;
 
+  const trackStart = nodeCenters[0] ?? 0;
+  const trackLength = (nodeCenters[lastIndex] ?? 0) - trackStart;
+  const progressY =
+    trackLength > 0 && activeIndex !== null
+      ? progress === 1
+        ? 1
+        : ((nodeCenters[activeIndex] ?? trackStart) - trackStart) / trackLength
+      : 0;
+
   return (
     <section
       className={[
@@ -115,7 +153,16 @@ function Process() {
           </h2>
         </header>
 
-        <ol className="process-timeline" style={{ "--progress": progress }}>
+        <ol
+          className="process-timeline"
+          ref={timelineRef}
+          style={{
+            "--progress": progress,
+            "--progress-y": progressY,
+            "--track-start": `${trackStart}px`,
+            "--track-length": `${trackLength}px`,
+          }}
+        >
           <span className="process-glow" aria-hidden="true" />
           <span className="process-track" aria-hidden="true">
             <span className="process-track-fill" />
