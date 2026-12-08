@@ -80,9 +80,9 @@
   inset: 0;
   background: linear-gradient(
     90deg,
-    rgba(3, 1, 8, 0.82) 0%,
-    rgba(3, 1, 8, 0.44) 40%,
-    rgba(3, 1, 8, 0.0) 64%
+    rgba(3, 1, 8, 0.86) 0%,
+    rgba(3, 1, 8, 0.56) 44%,
+    rgba(3, 1, 8, 0.0) 68%
   );
   z-index: 1;
   pointer-events: none;
@@ -96,7 +96,7 @@
   text-align: left;
   display: flex;
   flex-direction: column;
-  gap: clamp(8px, 1.2vh, 14px);
+  gap: clamp(10px, 1.4vh, 16px);
 }
 
 .hero-text {
@@ -105,33 +105,73 @@
   animation: fadeInUp 0.7s ease forwards;
 }
 
-.hero-text.intro {
+.hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
   font-family: "Inter", sans-serif;
-  font-size: clamp(22px, 2.4vw, 36px);
-  font-weight: 300;
-  font-style: italic;
-  line-height: 1.15;
-  letter-spacing: -0.015em;
+  font-size: clamp(12px, 0.95vw, 13.5px);
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
   color: var(--text-on-dark-muted);
 }
 
-.hero-text.brand {
+.hero-eyebrow-brand {
   font-family: "Swera Demo", sans-serif;
-  font-size: clamp(32px, 4.4vw, 66px);
+  font-size: clamp(20px, 1.8vw, 26px);
   font-weight: 400;
-  line-height: 1.05;
-  letter-spacing: 0.02em;
-  color: #C084FC;
-  margin-block: 2px 8px;
+  letter-spacing: 0.08em;
+  color: #c084fc;
 }
 
-.hero-text.tagline {
+
+.hero-headline {
   font-family: "Inter", sans-serif;
-  font-size: clamp(24px, 2.8vw, 44px);
-  font-weight: 600;
-  line-height: 1.16;
+  font-size: clamp(28px, 3.2vw, 48px);
+  font-weight: 700;
+  line-height: 1.1;
   letter-spacing: -0.03em;
+  color: #ffffff;
+}
+
+.hero-subheadline {
+  font-family: "Inter", sans-serif;
+  font-size: clamp(15.5px, 1.25vw, 19px);
+  font-weight: 400;
+  line-height: 1.6;
+  color: var(--text-on-dark-muted);
+  max-width: 580px;
+}
+
+.hero-topics {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.hero-topic-item {
+  position: relative;
+  padding-left: 22px;
+  font-family: "Inter", sans-serif;
+  font-size: clamp(14.5px, 1.1vw, 16.5px);
+  font-weight: 500;
+  line-height: 1.45;
   color: var(--text-on-dark);
+}
+
+.hero-topic-item::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.62em;
+  width: 12px;
+  height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #c084fc 0%, #7c3aed 100%);
 }
 
 .hero-actions {
@@ -139,7 +179,7 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 16px;
-  margin-top: clamp(18px, 2.5vh, 28px);
+  margin-top: clamp(14px, 2vh, 22px);
   opacity: 0;
   animation: fadeInUp 0.7s ease forwards;
 }
@@ -189,10 +229,22 @@
   transform: translateY(-2px);
 }
 
+.hero-note {
+  font-family: "Inter", sans-serif;
+  font-size: 13px;
+  color: var(--text-on-dark-muted);
+  opacity: 0;
+}
+
+/* Sequência de animação escalonada */
 .line1 { animation-delay: 0.05s; }
 .line2 { animation-delay: 0.15s; }
 .line3 { animation-delay: 0.25s; }
-.line4 { animation-delay: 0.35s; }
+.topic-line-1 { animation-delay: 0.33s; }
+.topic-line-2 { animation-delay: 0.41s; }
+.topic-line-3 { animation-delay: 0.49s; }
+.line-actions { animation-delay: 0.58s; }
+.line-note { animation-delay: 0.66s; }
 
 @keyframes fadeInUp {
   from { opacity: 0; transform: translateY(24px); }
@@ -207,14 +259,18 @@
     flex-basis: 880px;
     max-width: 880px;
   }
-  .hero-text.intro {
-    font-size: 44px;
+  .hero-eyebrow-brand {
+    font-size: 32px;
   }
-  .hero-text.brand {
-    font-size: 82px;
+  .hero-headline {
+    font-size: 58px;
   }
-  .hero-text.tagline {
-    font-size: 54px;
+  .hero-subheadline {
+    font-size: 22px;
+    max-width: 720px;
+  }
+  .hero-topic-item {
+    font-size: 19px;
   }
 }
 
@@ -303,21 +359,29 @@
     max-width: 100%;
     align-items: flex-start;
     text-align: left;
-    gap: 6px;
+    gap: 10px;
   }
 
-  .hero-text.intro {
-    font-size: clamp(18px, 4.8vw, 22px);
+  .hero-eyebrow-brand {
+    font-size: clamp(18px, 5vw, 22px);
   }
 
-  .hero-text.brand {
-    font-size: clamp(28px, 8.2vw, 36px);
-    margin-block: 2px 6px;
+  .hero-headline {
+    font-size: clamp(22px, 6vw, 28px);
+    line-height: 1.15;
   }
 
-  .hero-text.tagline {
-    font-size: clamp(20px, 5.6vw, 26px);
-    line-height: 1.22;
+  .hero-subheadline {
+    font-size: clamp(14px, 3.8vw, 16px);
+    line-height: 1.5;
+  }
+
+  .hero-topics {
+    gap: 7px;
+  }
+
+  .hero-topic-item {
+    font-size: clamp(13.5px, 3.6vw, 15px);
   }
 
   .hero-actions {
@@ -328,7 +392,7 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
     justify-content: center;
     gap: 12px;
-    margin-top: 20px;
+    margin-top: 16px;
   }
 
   .hero-btn,
@@ -343,5 +407,11 @@
     border-radius: 10px;
     white-space: normal;
     line-height: 1.15;
+  }
+
+  .hero-note {
+    width: 100%;
+    text-align: center;
+    font-size: 12.5px;
   }
 }

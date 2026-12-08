@@ -75,8 +75,11 @@ function Header() {
 
         <nav className="nav desktop-nav">
           <ul>
+            <li><a href="#about">Sobre</a></li>
             <li><a href="#services">Serviços</a></li>
             <li><a href="#projects">Nossos Projetos</a></li>
+            <li><a href="#security">Segurança</a></li>
+            <li><a href="#process">Como Trabalhamos</a></li>
             <li><a href="#contact">Contato</a></li>
             <li className="theme-toggle-item">
               <button
@@ -112,15 +115,23 @@ function Header() {
         {menuOpen && (
           <nav className="dropdown-menu" ref={dropdownRef}>
             <ul>
+              <li><a href="#about" onClick={() => setMenuOpen(false)}>Sobre</a></li>
               <li><a href="#services" onClick={() => setMenuOpen(false)}>Serviços</a></li>
               <li><a href="#projects" onClick={() => setMenuOpen(false)}>Nossos Projetos</a></li>
+              <li><a href="#security" onClick={() => setMenuOpen(false)}>Segurança</a></li>
+              <li><a href="#process" onClick={() => setMenuOpen(false)}>Como Trabalhamos</a></li>
               <li><a href="#contact" onClick={() => setMenuOpen(false)}>Contato</a></li>
               <li className="theme-toggle-dropdown-item">
+                <span className="theme-toggle-label" id="dropdown-theme-label">
+                  Modo escuro
+                </span>
                 <button
                   type="button"
                   className={`theme-toggle ${isDark ? "is-dark" : "is-light"}`}
                   onClick={() => setIsDark(!isDark)}
-                  aria-label={isDark ? "Mudar para modo claro" : "Mudar para modo escuro"}
+                  role="switch"
+                  aria-checked={isDark}
+                  aria-labelledby="dropdown-theme-label"
                 >
                   <div className="theme-toggle-track">
                     <div className="theme-toggle-icon moon-icon">

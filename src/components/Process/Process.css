@@ -1,0 +1,543 @@
+.process {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  width: 100%;
+  padding-block: clamp(72px, 10vh, 128px);
+  padding-inline: clamp(20px, 6vw, 120px);
+  background-color: var(--bg-subtle);
+  border-top: 1px solid var(--border-light);
+  color: var(--text-primary);
+}
+
+/* Brilho sutil centralizado atrás do círculo ativo */
+.process-glow {
+  position: absolute;
+  top: calc(var(--node-size) / 2);
+  left: calc(10% + var(--progress, 0) * 80%);
+  width: 320px;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(
+    circle,
+    rgba(124, 58, 237, 0.16) 0%,
+    rgba(124, 58, 237, 0.05) 40%,
+    transparent 70%
+  );
+  pointer-events: none;
+  z-index: -1;
+  opacity: 0;
+  transition: opacity 0.8s ease, left 0.9s cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.process.is-visible .process-glow {
+  opacity: 1;
+}
+
+.process-container {
+  width: 100%;
+  max-width: 1320px;
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(44px, 7vh, 72px);
+}
+
+/* Cabeçalho */
+.process-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 14px;
+  max-width: 760px;
+  margin-inline: auto;
+  opacity: 0;
+  transform: translateY(28px);
+  filter: blur(6px);
+  transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.6s ease;
+}
+
+.process.is-visible .process-header {
+  opacity: 1;
+  transform: translateY(0);
+  filter: blur(0);
+}
+
+.process-eyebrow {
+  font-family: "Inter", sans-serif;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent-pop);
+}
+
+.process-title {
+  font-family: "Inter", sans-serif;
+  font-size: clamp(26px, 3.2vw, 44px);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.process-title-accent {
+  font-weight: 400;
+  font-style: italic;
+  color: var(--accent-primary);
+}
+
+/* Timeline (desktop: horizontal) */
+.process-timeline {
+  --node-size: 58px;
+  position: relative;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.process-track {
+  position: absolute;
+  top: calc(var(--node-size) / 2 - 1px);
+  left: 10%;
+  right: 10%;
+  height: 2px;
+  border-radius: 999px;
+  background-image: linear-gradient(
+    90deg,
+    var(--border-light) 0 6px,
+    transparent 6px 12px
+  );
+  background-size: 12px 2px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.6s ease 0.2s;
+}
+
+.process.is-visible .process-track {
+  opacity: 1;
+}
+
+.process-track-fill {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  transform-origin: left center;
+  transform: scaleX(var(--progress, 0));
+  background: linear-gradient(90deg, var(--accent-primary) 0%, #c084fc 100%);
+  transition: transform 0.9s cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+/* "Cometa" luminoso que percorre a linha */
+.process-track-head {
+  position: absolute;
+  top: 50%;
+  left: calc(var(--progress, 0) * 100%);
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 0 0 4px rgba(192, 132, 252, 0.35),
+    0 0 18px 4px rgba(168, 85, 247, 0.65);
+  transform: translate(-50%, -50%);
+  transition: left 0.9s cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+/* Etapas */
+.process-step {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 22px;
+  outline: none;
+  cursor: default;
+  opacity: 0;
+}
+
+/* Entrada escalonada (animação separada do estado de destaque) */
+.process.is-visible .process-step {
+  animation: process-step-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation-delay: calc(150ms + var(--step-order, 0) * 110ms);
+}
+
+/* Destaque: etapas inativas ficam esmaecidas */
+.process-step .process-node,
+.process-step .process-card {
+  opacity: 0.55;
+}
+
+.process-step.is-passed .process-node,
+.process-step.is-passed .process-card {
+  opacity: 0.85;
+}
+
+.process-step.is-active .process-node,
+.process-step.is-active .process-card {
+  opacity: 1;
+}
+
+/* Nó numerado */
+.process-node {
+  position: relative;
+  width: var(--node-size);
+  height: var(--node-size);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background-color: var(--bg-surface);
+  border: 1.5px solid var(--border-light);
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  outline: none;
+  transition: opacity 0.35s ease, border-color 0.35s ease, background-color 0.35s ease,
+    box-shadow 0.35s ease, transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.process-step.is-passed .process-node {
+  border-color: var(--accent-primary);
+}
+
+.process-node:focus-visible {
+  box-shadow: 0 0 0 3px var(--bg-subtle), 0 0 0 5px var(--accent-secondary);
+}
+
+.process-step.is-active .process-node {
+  background-color: var(--accent-primary);
+  border-color: transparent;
+  box-shadow: var(--shadow-accent);
+  transform: scale(1.12);
+}
+
+.process-node-number {
+  position: relative;
+  z-index: 1;
+  font-family: "Inter", sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--accent-primary);
+  transition: color 0.3s ease;
+}
+
+[data-theme="dark"] .process-node-number {
+  color: #c084fc;
+}
+
+.process-step.is-active .process-node-number {
+  color: #ffffff;
+}
+
+/* Anel giratório + pulso na etapa ativa */
+.process-node-ring {
+  position: absolute;
+  inset: -7px;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    rgba(192, 132, 252, 0.9) 90deg,
+    transparent 180deg,
+    rgba(124, 58, 237, 0.6) 270deg,
+    transparent 360deg
+  );
+  -webkit-mask: radial-gradient(circle, transparent 62%, #000 64%);
+  mask: radial-gradient(circle, transparent 62%, #000 64%);
+  opacity: 0;
+  transform: scale(0.8);
+  transition: opacity 0.35s ease, transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.process-step.is-active .process-node-ring {
+  opacity: 1;
+  transform: scale(1);
+  animation: process-spin 3.2s linear infinite;
+}
+
+.process-node::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid rgba(168, 85, 247, 0.55);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.process-step.is-active .process-node::after {
+  animation: process-pulse 1.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+/* Card da etapa */
+.process-card {
+  position: relative;
+  width: 100%;
+  max-width: 240px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 18px 16px 20px;
+  border-radius: 16px;
+  border: 1px solid transparent;
+  background-color: transparent;
+  overflow: hidden;
+  transition: opacity 0.35s ease, background-color 0.35s ease, border-color 0.35s ease,
+    box-shadow 0.35s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.process-step.is-active .process-card {
+  background-color: var(--bg-surface);
+  border-color: var(--border-light);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-4px);
+}
+
+.process-step-title {
+  font-family: "Inter", sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  color: var(--text-primary);
+  margin: 0;
+  transition: color 0.3s ease;
+}
+
+.process-step.is-active .process-step-title {
+  color: var(--accent-primary);
+}
+
+[data-theme="dark"] .process-step.is-active .process-step-title {
+  color: #c084fc;
+}
+
+/* Descrição revelada com blur → nítido (espaço reservado, sem saltos) */
+.process-step-desc {
+  font-family: "Inter", sans-serif;
+  font-size: 13.8px;
+  line-height: 1.55;
+  color: var(--text-secondary);
+  margin: 0;
+  min-height: calc(1.55em * 3);
+  opacity: 0;
+  filter: blur(6px);
+  transform: translateY(8px);
+  transition: opacity 0.4s ease, filter 0.45s ease,
+    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.process-step.is-active .process-step-desc {
+  opacity: 1;
+  filter: blur(0);
+  transform: translateY(0);
+  transition-delay: 0.08s;
+}
+
+/* Barra de tempo do autoplay (estilo "stories") */
+.process-step-timer {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 0;
+  height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent-primary), #c084fc);
+  transform-origin: left center;
+  transform: scaleX(0);
+  opacity: 0;
+}
+
+.process.is-autoplay .process-step.is-active .process-step-timer {
+  opacity: 1;
+  animation: process-timer var(--autoplay-duration, 3200ms) linear forwards;
+}
+
+/* Fechamento orgânico */
+.process-closing {
+  margin: 0;
+  text-align: center;
+  font-family: "Inter", sans-serif;
+  font-size: clamp(15px, 1.15vw, 17px);
+  color: var(--text-secondary);
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.process.is-visible .process-closing {
+  opacity: 1;
+  transform: translateY(0);
+  transition-delay: 0.9s;
+}
+
+.process-closing-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  color: var(--accent-primary);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+[data-theme="dark"] .process-closing-link {
+  color: #c084fc;
+}
+
+.process-closing-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 22px;
+  bottom: -3px;
+  height: 1.5px;
+  border-radius: 999px;
+  background: currentColor;
+  transform: scaleX(0.35);
+  transform-origin: left center;
+  opacity: 0.5;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+}
+
+.process-closing-link:hover::after,
+.process-closing-link:focus-visible::after {
+  transform: scaleX(1);
+  opacity: 1;
+}
+
+.process-closing-link svg {
+  width: 16px;
+  height: 16px;
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.process-closing-link:hover svg,
+.process-closing-link:focus-visible svg {
+  transform: translateX(4px);
+}
+
+/* Keyframes */
+@keyframes process-step-in {
+  from { opacity: 0; transform: translateY(32px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes process-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes process-pulse {
+  0% { opacity: 0.8; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.65); }
+}
+
+@keyframes process-timer {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+/* Tablet / mobile: timeline vertical */
+@media (max-width: 900px) {
+  .process-timeline {
+    --node-size: 48px;
+    grid-template-columns: 1fr;
+    gap: 14px;
+    max-width: 560px;
+    margin-inline: auto;
+    width: 100%;
+  }
+
+  .process-track {
+    top: calc(var(--node-size) / 2);
+    bottom: calc(var(--node-size) / 2);
+    left: calc(var(--node-size) / 2 - 1px);
+    right: auto;
+    width: 2px;
+    height: auto;
+    background-image: linear-gradient(
+      180deg,
+      var(--border-light) 0 6px,
+      transparent 6px 12px
+    );
+    background-size: 2px 12px;
+  }
+
+  .process-track-fill {
+    transform-origin: center top;
+    transform: scaleY(var(--progress, 0));
+    background: linear-gradient(180deg, var(--accent-primary) 0%, #c084fc 100%);
+  }
+
+  .process-track-head {
+    top: calc(var(--progress, 0) * 100%);
+    left: 50%;
+    transition: top 0.9s cubic-bezier(0.65, 0, 0.35, 1);
+  }
+
+  .process-step {
+    flex-direction: row;
+    align-items: flex-start;
+    text-align: left;
+    gap: 16px;
+  }
+
+  .process-step .process-node,
+  .process-step .process-card {
+    opacity: 0.75;
+  }
+
+  .process-node-number {
+    font-size: 14px;
+  }
+
+  .process-card {
+    max-width: none;
+    align-items: flex-start;
+    gap: 6px;
+    padding: 12px 16px 14px;
+    margin-top: -2px;
+  }
+
+  .process-step-desc {
+    min-height: 0;
+    opacity: 1;
+    filter: none;
+    transform: none;
+  }
+
+  .process-glow {
+    display: none;
+  }
+}
+
+/* Sem animações: tudo visível e estático */
+.process.is-static .process-step,
+.process.is-static .process-node,
+.process.is-static .process-card,
+.process.is-static .process-step-desc {
+  opacity: 1;
+  filter: none;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .process *,
+  .process *::before,
+  .process *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
