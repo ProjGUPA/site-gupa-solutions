@@ -347,9 +347,21 @@
 }
 
 .theme-toggle-dropdown-item {
-  padding: 6px 8px;
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 4px;
+  padding: 14px 8px 2px;
+  border-top: 1px solid var(--border-light);
+}
+
+.theme-toggle-label {
+  font-family: "Inter", sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  white-space: nowrap;
 }
 
 @keyframes fadeIn {
@@ -367,6 +379,21 @@
 @media (min-width: 2560px) {
   .header-inner {
     padding-inline: calc((100vw - 2200px) / 2 + 80px);
+  }
+}
+
+@media (min-width: 1025px) and (max-width: 1360px) {
+  .header-inner {
+    padding-inline: clamp(24px, 4vw, 56px);
+  }
+
+  .nav ul {
+    gap: 6px;
+  }
+
+  .nav a {
+    font-size: 14px;
+    padding: 8px 10px;
   }
 }
 

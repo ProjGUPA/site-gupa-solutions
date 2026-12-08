@@ -5,6 +5,12 @@ import heroVideo from "../../assets/videos/hero_video.mp4";
 import { WHATSAPP_URL } from "../../constants/contact";
 import { trackWhatsAppClick } from "../../utils/analytics";
 
+const heroTopics = [
+  "Desenvolvimento de sistemas personalizados",
+  "Modernização de sistemas legados",
+  "Consultoria em arquitetura de software",
+];
+
 function Hero() {
   const [videoEnded, setVideoEnded] = useState(false);
   const videoRef = useRef(null);
@@ -23,9 +29,8 @@ function Hero() {
     e.currentTarget.volume = 0;
   };
 
-
   return (
-    <section className="hero" id="about">
+    <section className="hero" id="hero">
       <div className="hero-media" aria-hidden="true">
         <video
           ref={videoRef}
@@ -51,14 +56,31 @@ function Hero() {
       <div className="hero-overlay" aria-hidden="true" />
 
       <div className="hero-content">
-        <p className="hero-text intro line1">Nós somos a</p>
-        <h1 className="hero-text brand line2">GUPASOLUTIONS</h1>
-        <h2 className="hero-text tagline line3">
-          A inteligência e a tecnologia <br />
-          que o seu sistema precisa.
-        </h2>
+        <p className="hero-text hero-eyebrow line1">
+          <span className="hero-eyebrow-brand">GUPASOLUTIONS</span>
+        </p>
 
-        <div className="hero-actions line4">
+        <h1 className="hero-text hero-headline line2">
+          Desenvolvimento de Software Sob Medida para Empresas
+        </h1>
+
+        <p className="hero-text hero-subheadline line3">
+          Desenvolvemos, modernizamos e mantemos sistemas personalizados,
+          alinhados às necessidades do seu negócio.
+        </p>
+
+        <ul className="hero-topics" aria-label="Principais frentes de atuação">
+          {heroTopics.map((topic, index) => (
+            <li
+              key={topic}
+              className={`hero-text hero-topic-item topic-line-${index + 1}`}
+            >
+              {topic}
+            </li>
+          ))}
+        </ul>
+
+        <div className="hero-actions line-actions">
           <a
             href={WHATSAPP_URL}
             target="_blank"
@@ -72,6 +94,10 @@ function Hero() {
             NOSSOS CLIENTES
           </a>
         </div>
+
+        <p className="hero-text hero-note line-note">
+          Fale diretamente com nossa equipe técnica.
+        </p>
       </div>
     </section>
   );
